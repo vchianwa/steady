@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Steady">
+<meta name="theme-color" content="#f6f4ef">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Steady</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#2b2f2e; --soft:#6f7673; --line:#e6e2d9;
+  --accent:#5b8a7a; --accent-soft:#e3eee9; --warm:#d98e5f; --warm-soft:#f8e9df;
+  --danger:#c0574f; --radius:16px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171a19;--card:#212524;--ink:#ecebe7;--soft:#a1a8a5;--line:#323836;
+  --accent:#7fb3a1;--accent-soft:#263a33;--warm:#e0a27a;--warm-soft:#3a2c22;}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+main{padding:calc(var(--safe-t) + 16px) 16px calc(96px + var(--safe-b));max-width:640px;margin:0 auto}
+h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.3px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--soft);margin:24px 4px 8px;font-weight:600}
+.sub{color:var(--soft);margin:0 0 8px}
+.card{background:var(--card);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;border:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.muted{color:var(--soft);font-size:14px}
+.small{font-size:13px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.pill.warm{background:var(--warm-soft);color:var(--warm)}
+.pill.red{background:var(--warm-soft);color:var(--danger)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.btn{background:var(--accent);color:#fff;border-radius:12px;padding:11px 16px;font-weight:600}
+.btn.ghost{background:var(--accent-soft);color:var(--accent)}
+.btn.warn{background:var(--warm-soft);color:var(--danger)}
+.btn.block{width:100%}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:110px}
+.add{display:flex;gap:8px;margin-bottom:10px}
+.add input{flex:1}
+.list{background:var(--card);border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;margin-bottom:10px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);min-height:52px}
+.item:last-child{border-bottom:0}
+.item .t{flex:1;min-width:0;word-wrap:break-word}
+.item.done .title{text-decoration:line-through;color:var(--soft)}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid var(--accent);flex:none;display:grid;place-items:center}
+.check.on{background:var(--accent)}
+.check.on::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.star{font-size:20px;color:var(--line);flex:none;padding:4px}
+.star.on{color:var(--warm)}
+.next{font-size:14px;color:var(--accent);margin-top:2px}
+.empty{color:var(--soft);text-align:center;padding:18px 8px;font-size:15px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin:8px 0 14px}
+.seg button{flex:1;padding:8px;border-radius:10px;font-weight:600;font-size:15px;color:var(--soft)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  display:flex;padding:6px 4px calc(6px + var(--safe-b));z-index:10}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--soft);padding:4px 0}
+nav button .i{font-size:22px;line-height:1.1}
+nav button.on{color:var(--accent);font-weight:600}
+.brief{background:linear-gradient(135deg,var(--accent-soft),var(--card));}
+.brief ul{margin:8px 0 0;padding-left:20px}
+.brief li{margin:3px 0}
+.focus{border-left:4px solid var(--warm)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>div{height:100%;background:var(--accent);border-radius:99px}
+.bar.over>div{background:var(--danger)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{padding:7px 12px;border-radius:999px;background:var(--line);font-size:14px}
+.chip.on{background:var(--accent);color:#fff}
+.money-big{font-size:30px;font-weight:700;letter-spacing:-.5px}
+.in{color:var(--accent)} .out{color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{font-size:12px;color:var(--soft);text-align:center;padding:4px 0}
+.cal .d{aspect-ratio:1;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px;padding:4px;display:flex;flex-direction:column;align-items:center}
+.cal .d.other{opacity:.35}
+.cal .d.today{border-color:var(--accent);border-width:2px}
+.cal .d .dots{display:flex;gap:2px;margin-top:auto;flex-wrap:wrap;justify-content:center}
+.cal .d .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.cal .d .dot.p{background:var(--warm)}
+.navrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.navrow button{font-size:24px;padding:4px 12px;color:var(--accent)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:18px 16px calc(20px + var(--safe-b));max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 12px;font-size:20px}
+.sheet label{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
+.sheet .actions{display:flex;gap:8px;margin-top:16px}
+.sheet .actions .btn{flex:1}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-size:15px}
+.iconbtn{font-size:22px;padding:6px;color:var(--soft)}
+.header{display:flex;align-items:flex-start;justify-content:space-between}
+.mini{font-size:13px;padding:6px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="layer"></div>
+
+<script>
+/* ============ Saving on this phone ============ */
+const KEY = 'steady-data-v1';
+const today = () => ymd(new Date());
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function addDays(s,n){const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)}
+const uid = () => Math.random().toString(36).slice(2,10);
+
+const defaults = () => ({
+  settings:{name:'', currency:'$', budget:0},
+  tasks:[], groceries:[], projects:[], money:[], dump:[],
+  routine:{items:[
+    {id:uid(),name:'Drink a glass of water',part:'morning'},
+    {id:uid(),name:'Take meds',part:'morning'},
+    {id:uid(),name:'Brush teeth',part:'morning'},
+    {id:uid(),name:"Look at today's plan",part:'morning'},
+    {id:uid(),name:"Lay out tomorrow's clothes",part:'evening'},
+    {id:uid(),name:'Phone on charger',part:'evening'},
+    {id:uid(),name:'5-minute tidy',part:'evening'},
+    {id:uid(),name:'Peek at tomorrow',part:'evening'}
+  ], log:{}}
+});
+let S;
+try{ S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY)||'null')||{}); }catch(e){ S = defaults(); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+/* ============ Small helpers ============ */
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => S.settings.currency + (Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function niceDate(s){ if(!s) return ''; const t=today(); if(s===t) return 'Today'; if(s===addDays(t,1)) return 'Tomorrow'; if(s===addDays(t,-1)) return 'Yesterday';
+  const d=parse(s); return DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()].slice(0,3); }
+function daysLeft(s){ return Math.round((parse(s)-parse(today()))/86400000); }
+function niceTime(t){ if(!t) return ''; let [h,m]=t.split(':').map(Number); const ap=h>=12?'pm':'am'; h=h%12||12; return h+(m?':'+String(m).padStart(2,'0'):'')+ap; }
+function toast(msg){ const el=document.createElement('div'); el.className='toast'; el.textContent=msg; document.body.appendChild(el); setTimeout(()=>el.remove(),1800); }
+const projName = id => (S.projects.find(p=>p.id===id)||{}).name;
+
+/* ============ Screens ============ */
+let tab = 'today', listSeg = 'todo', planSeg = 'week', planDate = today(), monthRef = today().slice(0,8)+'01', showDone=false;
+
+const TABS = [
+  ['today','☀︎','Today'], ['plan','▦','Plan'], ['lists','✓','Lists'], ['money','◎','Money'], ['dump','✎','Brain dump']
+];
+function renderNav(){
+  document.getElementById('nav').innerHTML = TABS.map(([k,i,l]) =>
+    `<button data-act="tab" data-k="${k}" class="${tab===k?'on':''}"><span class="i">${i}</span>${l}</button>`).join('');
+}
+function render(){
+  renderNav();
+  const el = document.getElementById('app');
+  el.innerHTML = ({today:Today, plan:Plan, lists:Lists, money:Money, dump:Dump})[tab]();
+}
+
+/* ---------- Task row (shared) ---------- */
+function taskRow(t, opts={}){
+  const steps = t.steps||[], doneSteps = steps.filter(s=>s.done).length;
+  const nextStep = steps.find(s=>!s.done);
+  const meta = [];
+  if(opts.showDate && t.date) meta.push(niceDate(t.date));
+  if(t.time) meta.push(niceTime(t.time));
+  if(t.projectId && projName(t.projectId)) meta.push(esc(projName(t.projectId)));
+  if(steps.length) meta.push(doneSteps+'/'+steps.length+' steps');
+  return `<div class="item ${t.done?'done':''}">
+    <button class="check ${t.done?'on':''}" data-act="toggleTask" data-id="${t.id}" aria-label="Done"></button>
+    <div class="t" data-act="openTask" data-id="${t.id}">
+      <div class="title">${esc(t.title)}</div>
+      ${meta.length?`<div class="muted small">${meta.join(' · ')}</div>`:''}
+      ${!t.done && nextStep?`<div class="next">Next: ${esc(nextStep.t)}</div>`:''}
+    </div>
+    <button class="star ${t.focus?'on':''}" data-act="focusTask" data-id="${t.id}" aria-label="Focus">★</button>
+  </div>`;
+}
+
+/* ---------- TODAY ---------- */
+function Today(){
+  const t = today(), d = new Date();
+  const hr = d.getHours();
+  const hello = hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+  const name = S.settings.name ? ', '+esc(S.settings.name) : '';
+  const todays = S.tasks.filter(x=>x.date===t).sort(byTime);
+  const overdue = S.tasks.filter(x=>!x.done && x.date && x.date<t);
+  const openToday = todays.filter(x=>!x.done);
+  const focus = S.tasks.filter(x=>x.focus && !x.done);
+  const soonProj = S.projects.filter(p=>!p.done && p.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline))[0];
+  const log = S.routine.log[t]||[];
+  const rTotal = S.routine.items.length, rDone = S.routine.items.filter(i=>log.includes(i.id)).length;
+  const groceries = S.groceries.filter(g=>!g.done).length;
+  const unsorted = S.dump.length;
+
+  const brief = [];
+  brief.push(openToday.length ? `<b>${openToday.length}</b> thing${openToday.length>1?'s':''} planned for today` : `Nothing planned yet. Pick one small thing.`);
+  if(overdue.length) brief.push(`<b>${overdue.length}</b> left over from before. No stress, move or drop them.`);
+  if(soonProj){ const n=daysLeft(soonProj.deadline); brief.push(`Next deadline: <b>${esc(soonProj.name)}</b> ${n<0?'was due '+(-n)+' day'+(n===-1?'':'s')+' ago':n===0?'is due today':'in '+n+' day'+(n===1?'':'s')}`); }
+  if(groceries) brief.push(`${groceries} item${groceries>1?'s':''} on the grocery list`);
+  if(unsorted) brief.push(`${unsorted} thought${unsorted>1?'s':''} in your brain dump to sort`);
+
+  const routinePart = part => {
+    const items = S.routine.items.filter(i=>i.part===part);
+    if(!items.length) return '';
+    const dn = items.filter(i=>log.includes(i.id)).length;
+    return `<h2>${part==='morning'?'Morning':'Evening'} routine · ${dn}/${items.length}</h2><div class="list">${items.map(i=>`
+      <div class="item ${log.includes(i.id)?'done':''}"><button class="check ${log.includes(i.id)?'on':''}" data-act="toggleRoutine" data-id="${i.id}"></button><div class="t title">${esc(i.name)}</div></div>`).join('')}</div>`;
+  };
+  const eveningFirst = hr>=17;
+
+  return `
+  <div class="header"><div><h1>${hello}${name}</h1><p class="sub">${DOW[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}</p></div>
+    <button class="iconbtn" data-act="settings" aria-label="Settings">⚙︎</button></div>
+
+  <div class="card brief"><b>Your brief</b><ul>${brief.map(b=>`<li>${b}</li>`).join('')}</ul>
+    ${rTotal?`<div class="muted small" style="margin-top:8px">Routine ${rDone}/${rTotal}</div><div class="bar"><div style="width:${rTotal?rDone/rTotal*100:0}%"></div></div>`:''}
+  </div>
+
+  ${focus.length?`<h2>Focus · just these</h2><div class="list focus">${focus.map(x=>taskRow(x,{showDate:true})).join('')}</div>`:''}
+
+  <h2>Today</h2>
+  <div class="add"><input id="quickToday" placeholder="Add something for today" enterkeyhint="done"><button class="btn" data-act="addToday">Add</button></div>
+  <div class="list">${todays.length?todays.map(x=>taskRow(x)).join(''):'<div class="empty">A clear day. Tap ★ on a task to make it your focus.</div>'}</div>
+
+  ${overdue.length?`<h2>Left over</h2><div class="list">${overdue.map(x=>taskRow(x,{showDate:true})).join('')}</div>
+    <button class="btn ghost block" data-act="moveOverdue">Move all left-over to today</button>`:''}
+
+  ${eveningFirst?routinePart('evening')+routinePart('morning'):routinePart('morning')+routinePart('evening')}
+  `;
+}
+const byTime = (a,b) => (a.done-b.done) || (a.time||'99').localeCompare(b.time||'99');
+
+/* ---------- PLAN ---------- */
+function Plan(){
+  const seg = ['day','week','month','projects'].map(k=>`<button class="${planSeg===k?'on':''}" data-act="planSeg" data-k="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('');
+  let body='';
+  if(planSeg==='day'){
+    const items = S.tasks.filter(x=>x.date===planDate).sort(byTime);
+    const proj = S.projects.filter(p=>p.deadline===planDate && !p.done);
+    body = `<div class="navrow"><button data-act="dayStep" data-n="-1">‹</button><b>${niceDate(planDate)}${planDate===today()||planDate===addDays(today(),1)?'':''}</b><button data-act="dayStep" data-n="1">›</button></div>
+      <div class="list">${proj.map(p=>`<div class="item"><span class="pill warm">Deadline</span><div class="t">${esc(p.name)}</div></div>`).join('')}
+      ${items.length?items.map(x=>taskRow(x)).join(''):(proj.length?'':'<div class="empty">Nothing on this day.</div>')}</div>
+      <button class="btn ghost block" data-act="newTask" data-date="${planDate}">+ Add to ${niceDate(planDate)}</button>`;
+  } else if(planSeg==='week'){
+    const start = planDate; // rolling 7 days from chosen date
+    body = `<div class="navrow"><button data-act="weekStep" data-n="-7">‹</button><b>${niceDate(start)} – ${niceDate(addDays(start,6))}</b><button data-act="weekStep" data-n="7">›</button></div>`;
+    for(let i=0;i<7;i++){
+      const ds = addDays(start,i);
+      const items = S.tasks.filter(x=>x.date===ds).sort(byTime);
+      const proj = S.projects.filter(p=>p.deadline===ds && !p.done);
+      body += `<h2 style="margin-top:14px">${niceDate(ds)} <button class="mini" style="float:right" data-act="newTask" data-date="${ds}">+ Add</button></h2>
+        <div class="list">${proj.map(p=>`<div class="item"><span class="pill warm">Deadline</span><div class="t">${esc(p.name)}</div></div>`).join('')}
+        ${items.length?items.map(x=>taskRow(x)).join(''):(proj.length?'':'<div class="empty" style="padding:10px">Free</div>')}</div>`;
+    }
+  } else if(planSeg==='month'){
+    const first = parse(monthRef), m = first.getMonth();
+    const startD = new Date(first); startD.setDate(1-first.getDay());
+    let cells = DOW.map(d=>`<div class="h">${d[0]}</div>`).join('');
+    for(let i=0;i<42;i++){
+      const d = new Date(startD); d.setDate(startD.getDate()+i); const ds=ymd(d);
+      const n = S.tasks.filter(x=>x.date===ds && !x.done).length;
+      const p = S.projects.filter(x=>x.deadline===ds && !x.done).length;
+      const dots = '<span class="dot"></span>'.repeat(Math.min(n,3)) + '<span class="dot p"></span>'.repeat(Math.min(p,2));
+      cells += `<button class="d ${d.getMonth()!==m?'other':''} ${ds===today()?'today':''}" data-act="pickDay" data-d="${ds}">${d.getDate()}<span class="dots">${dots}</span></button>`;
+      if(i>=34 && d.getMonth()!==m && i%7===6) break;
+    }
+    body = `<div class="navrow"><button data-act="monthStep" data-n="-1">‹</button><b>${MON[m]} ${first.getFullYear()}</b><button data-act="monthStep" data-n="1">›</button></div>
+      <div class="cal">${cells}</div>
+      <p class="muted small" style="margin-top:10px"><span class="pill">●</span> tasks &nbsp; <span class="pill warm">●</span> project deadlines. Tap a day to open it.</p>`;
+  } else {
+    const open = S.projects.filter(p=>!p.done).sort((a,b)=>(a.deadline||'9').localeCompare(b.deadline||'9'));
+    const done = S.projects.filter(p=>p.done);
+    const card = p => {
+      const ts = S.tasks.filter(t=>t.projectId===p.id), dn = ts.filter(t=>t.done).length;
+      const n = p.deadline?daysLeft(p.deadline):null;
+      const pill = n===null?'':n<0?`<span class="pill red">${-n}d overdue</span>`:n<=3?`<span class="pill warm">${n===0?'Due today':n+'d left'}</span>`:`<span class="pill">${n}d left</span>`;
+      return `<div class="card" data-act="openProject" data-id="${p.id}"><div class="row"><b class="grow">${esc(p.name)}</b>${pill}</div>
+        <div class="muted small">${p.deadline?'Due '+niceDate(p.deadline):'No deadline'} · ${ts.length?dn+'/'+ts.length+' tasks done':'No tasks yet'}</div>
+        ${ts.length?`<div class="bar"><div style="width:${dn/ts.length*100}%"></div></div>`:''}</div>`;
+    };
+    body = `<button class="btn block" data-act="newProject" style="margin-bottom:12px">+ New project</button>
+      ${open.length?open.map(card).join(''):'<div class="empty">No projects yet. A project is anything with a deadline and more than one step.</div>'}
+      ${done.length?`<h2>Finished</h2>${done.map(card).join('')}`:''}`;
+  }
+  return `<h1>Plan</h1><div class="seg">${seg}</div>${body}`;
+}
+
+/* ---------- LISTS ---------- */
+function Lists(){
+  const seg = `<div class="seg"><button class="${listSeg==='todo'?'on':''}" data-act="listSeg" data-k="todo">To-do</button><button class="${listSeg==='grocery'?'on':''}" data-act="listSeg" data-k="grocery">Groceries</button></div>`;
+  if(listSeg==='grocery'){
+    const open = S.groceries.filter(g=>!g.done), got = S.groceries.filter(g=>g.done);
+    const row = g => `<div class="item ${g.done?'done':''}"><button class="check ${g.done?'on':''}" data-act="toggleGrocery" data-id="${g.id}"></button><div class="t title">${esc(g.name)}</div><button class="iconbtn" data-act="delGrocery" data-id="${g.id}" aria-label="Remove">×</button></div>`;
+    return `<h1>Lists</h1>${seg}
+      <div class="add"><input id="quickGrocery" placeholder="Add an item (milk, eggs, …)" enterkeyhint="done"><button class="btn" data-act="addGrocery">Add</button></div>
+      <div class="list">${open.length?open.map(row).join(''):'<div class="empty">List is empty.</div>'}</div>
+      ${got.length?`<h2>In the basket · ${got.length}</h2><div class="list">${got.map(row).join('')}</div><button class="btn ghost block" data-act="clearGroceries">Clear the basket</button>`:''}`;
+  }
+  const t = today();
+  const open = S.tasks.filter(x=>!x.done);
+  const groups = [
+    ['Left over', open.filter(x=>x.date && x.date<t)],
+    ['Today', open.filter(x=>x.date===t).sort(byTime)],
+    ['Coming up', open.filter(x=>x.date && x.date>t).sort((a,b)=>a.date.localeCompare(b.date))],
+    ['Anytime', open.filter(x=>!x.date)]
+  ];
+  const done = S.tasks.filter(x=>x.done);
+  return `<h1>Lists</h1>${seg}
+    <div class="add"><input id="quickTodo" placeholder="Add a to-do (no date needed)" enterkeyhint="done"><button class="btn" data-act="addTodo">Add</button></div>
+    ${groups.map(([n,arr])=>arr.length?`<h2>${n} · ${arr.length}</h2><div class="list">${arr.map(x=>taskRow(x,{showDate:n!=='Today'})).join('')}</div>`:'').join('')}
+    ${open.length?'':'<div class="empty">All clear. Nice.</div>'}
+    ${done.length?`<button class="btn ghost block" data-act="toggleShowDone" style="margin-top:10px">${showDone?'Hide':'Show'} finished (${done.length})</button>
+      ${showDone?`<div class="list" style="margin-top:10px">${done.map(x=>taskRow(x,{showDate:true})).join('')}</div><button class="btn warn block" data-act="clearDone">Clear finished</button>`:''}`:''}`;
+}
+
+/* ---------- MONEY ---------- */
+const CATS = ['Food','Groceries','Transport','Bills','Shopping','Fun','Health','Other'];
+let moneyType='out', moneyCat='Food';
+function Money(){
+  const t = today(), ym = t.slice(0,7);
+  const month = S.money.filter(m=>m.date.slice(0,7)===ym);
+  const spent = month.filter(m=>m.type==='out').reduce((a,m)=>a+m.amount,0);
+  const earned = month.filter(m=>m.type==='in').reduce((a,m)=>a+m.amount,0);
+  const budget = +S.settings.budget||0;
+  const weekStart = addDays(t,-6);
+  const week = S.money.filter(m=>m.type==='out' && m.date>=weekStart && m.date<=t).reduce((a,m)=>a+m.amount,0);
+  const byCat = {}; month.filter(m=>m.type==='out').forEach(m=>byCat[m.cat]=(byCat[m.cat]||0)+m.amount);
+  const recent = [...S.money].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,40);
+  const groups = {}; recent.forEach(m=>(groups[m.date]=groups[m.date]||[]).push(m));
+  const rows = Object.entries(groups).map(([date,arr])=>`<h2>${niceDate(date)}</h2><div class="list">${arr.map(m=>
+    `<div class="item" data-act="openMoney" data-id="${m.id}"><div class="t"><div class="title">${esc(m.note||m.cat)}</div><div class="muted small">${esc(m.cat)}</div></div><b class="${m.type}">${m.type==='in'?'+':'−'}${money(m.amount)}</b></div>`).join('')}</div>`).join('');
+  return `<h1>Money</h1>
+    <div class="card"><div class="muted">Spent in ${MON[+ym.slice(5)-1]}</div><div class="money-big">${money(spent)}</div>
+      ${budget?`<div class="muted small">${spent<=budget?money(budget-spent)+' left of '+money(budget):money(spent-budget)+' over the '+money(budget)+' budget'}</div><div class="bar ${spent>budget?'over':''}"><div style="width:${Math.min(100,spent/budget*100)}%"></div></div>`:`<div class="muted small">Set a monthly budget in ⚙︎ settings on the Today screen.</div>`}
+      <div class="row muted small" style="margin-top:10px"><span class="grow">Last 7 days: ${money(week)}</span><span>Money in: ${money(earned)}</span></div>
+    </div>
+    ${Object.keys(byCat).length?`<div class="card"><b>Where it went</b>${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="row small" style="margin-top:6px"><span class="grow">${esc(c)}</span><span>${money(v)}</span></div><div class="bar"><div style="width:${v/spent*100}%"></div></div>`).join('')}</div>`:''}
+    <div class="card">
+      <div class="seg" style="margin-top:0"><button class="${moneyType==='out'?'on':''}" data-act="moneyType" data-k="out">Spent</button><button class="${moneyType==='in'?'on':''}" data-act="moneyType" data-k="in">Got money</button></div>
+      <div class="add"><input id="mAmount" type="number" inputmode="decimal" placeholder="Amount" style="max-width:130px"><input id="mNote" placeholder="What for? (optional)"></div>
+      ${moneyType==='out'?`<div class="chips">${CATS.map(c=>`<button class="chip ${moneyCat===c?'on':''}" data-act="moneyCat" data-k="${c}">${c}</button>`).join('')}</div>`:''}
+      <button class="btn block" data-act="addMoney">Save</button>
+    </div>
+    ${rows}
+    ${recent.length?'':'<div class="empty">No entries yet. Logging right after you pay is the easiest habit.</div>'}`;
+}
+
+/* ---------- BRAIN DUMP ---------- */
+function Dump(){
+  const items = [...S.dump].sort((a,b)=>b.created-a.created);
+  return `<h1>Brain dump</h1><p class="sub">Get it out of your head. Sort it later, or never.</p>
+    <textarea id="dumpText" placeholder="Anything at all… one thought per line makes separate notes"></textarea>
+    <button class="btn block" data-act="addDump" style="margin-top:8px">Save to dump</button>
+    <h2>${items.length?items.length+' to sort':'Empty'}</h2>
+    ${items.map(d=>`<div class="card"><div style="white-space:pre-wrap">${esc(d.text)}</div>
+      <div class="muted small" style="margin:6px 0 8px">${niceDate(ymd(new Date(d.created)))}</div>
+      <div class="row" style="flex-wrap:wrap;gap:6px">
+        <button class="mini" data-act="dumpTo" data-k="today" data-id="${d.id}">→ Today</button>
+        <button class="mini" data-act="dumpTo" data-k="todo" data-id="${d.id}">→ To-do</button>
+        <button class="mini" data-act="dumpTo" data-k="grocery" data-id="${d.id}">→ Groceries</button>
+        <button class="mini" data-act="dumpTo" data-k="project" data-id="${d.id}">→ Project</button>
+        <button class="mini" style="background:var(--warm-soft);color:var(--danger)" data-act="dumpTo" data-k="delete" data-id="${d.id}">Let it go</button>
+      </div></div>`).join('')}`;
+}
+
+/* ============ Pop-up sheets ============ */
+function sheet(html){ document.getElementById('layer').innerHTML = `<div class="sheet-bg" data-act="closeBg"><div class="sheet">${html}</div></div>`; }
+function closeSheet(){ document.getElementById('layer').innerHTML=''; render(); }
+
+let editing=null;
+function openTask(id, preset={}){
+  const t = id ? S.tasks.find(x=>x.id===id) : Object.assign({id:null,title:'',date:'',time:'',projectId:'',steps:[],focus:false}, preset);
+  editing = JSON.parse(JSON.stringify(t));
+  drawTaskSheet();
+}
+function drawTaskSheet(){
+  const t = editing;
+  sheet(`<h3>${t.id?'Task':'New task'}</h3>
+    <input id="tTitle" value="${esc(t.title)}" placeholder="What needs doing?">
+    <div class="row"><div class="grow"><label>Day</label><input id="tDate" type="date" value="${t.date||''}"></div>
+      <div class="grow"><label>Time (optional)</label><input id="tTime" type="time" value="${t.time||''}"></div></div>
+    <label>Project</label><select id="tProj"><option value="">None</option>${S.projects.filter(p=>!p.done||p.id===t.projectId).map(p=>`<option value="${p.id}" ${p.id===t.projectId?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+
+    <label>Break it down into tiny steps</label>
+    <div class="list">${t.steps.length?t.steps.map((s,i)=>`<div class="item ${s.done?'done':''}"><button class="check ${s.done?'on':''}" data-act="stepToggle" data-i="${i}"></button><div class="t title">${esc(s.t)}</div><button class="iconbtn" data-act="stepDel" data-i="${i}">×</button></div>`).join(''):'<div class="empty" style="padding:10px">No steps yet. Big or scary task? Split it up.</div>'}</div>
+    <div class="add"><input id="stepNew" placeholder="Add a small step" enterkeyhint="done"><button class="btn ghost" data-act="stepAdd">Add</button></div>
+    <button class="mini" data-act="stepSuggest">Give me starter steps</button>
+
+    <div class="actions"><button class="btn" data-act="taskSave">Save</button>${t.id?'<button class="btn warn" data-act="taskDel">Delete</button>':''}</div>
+    ${t.id && t.date && t.time?`<button class="btn ghost block" style="margin-top:8px" data-act="taskCal">🔔 Add a phone reminder (via Calendar)</button>`:''}
+    <button class="btn ghost block" style="margin-top:8px" data-act="closeSheet">Cancel</button>`);
+}
+function readTaskForm(){
+  editing.title = document.getElementById('tTitle').value.trim();
+  editing.date = document.getElementById('tDate').value;
+  editing.time = document.getElementById('tTime').value;
+  editing.projectId = document.getElementById('tProj').value;
+}
+function suggestSteps(title){
+  const t = title.toLowerCase();
+  // Simple built-in patterns. Not smart, just a nudge to get started.
+  if(/clean|tidy|organi[sz]e|declutter/.test(t)) return ['Set a 10-minute timer','Put on music','Throw away obvious trash','Put things back where they live','Wipe one surface','Stop when the timer ends'];
+  if(/email|reply|message|call|text/.test(t)) return ['Open the app','Find the message or number','Write 1–2 rough sentences','Send it, good enough is fine'];
+  if(/write|report|essay|doc|presentation|slides/.test(t)) return ['Open a blank file and name it','Write the headings only','Dump messy notes under each','Fix the first section','Read it once and send'];
+  if(/pay|bill|tax|bank|invoice/.test(t)) return ['Find the bill or login','Check the amount and due date','Pay or schedule it','Log it in Money'];
+  if(/shop|buy|order/.test(t)) return ['Check what you already have','Write the list','Go or order online','Put things away'];
+  if(/laundry|wash/.test(t)) return ['Gather clothes into one pile','Start the machine','Set a timer for when it ends','Move to dry','Fold just the top layer'];
+  return ['Get what you need in front of you','Do the very first 5 minutes','Take a short break','Do the next small piece','Check: is it done enough?'];
+}
+
+function openProject(id){
+  const p = id ? S.projects.find(x=>x.id===id) : {id:null,name:'',deadline:'',notes:'',done:false};
+  const ts = id ? S.tasks.filter(t=>t.projectId===id).sort((a,b)=>(a.done-b.done)||(a.date||'9').localeCompare(b.date||'9')) : [];
+  sheet(`<h3>${id?'Project':'New project'}</h3>
+    <input id="pName" value="${esc(p.name)}" placeholder="Project name">
+    <label>Deadline</label><input id="pDate" type="date" value="${p.deadline||''}">
+    <label>Notes</label><textarea id="pNotes" style="min-height:70px" placeholder="Why it matters, links, anything">${esc(p.notes||'')}</textarea>
+    ${id?`<label>Tasks</label><div class="list">${ts.length?ts.map(x=>taskRow(x,{showDate:true})).join(''):'<div class="empty" style="padding:10px">Add the first task. Keep it small.</div>'}</div>
+    <button class="btn ghost block" data-act="projTask" data-id="${id}">+ Add task to this project</button>`:''}
+    <div class="actions"><button class="btn" data-act="projSave" data-id="${id||''}">Save</button>
+    ${id?`<button class="btn ghost" data-act="projDone" data-id="${id}">${p.done?'Reopen':'Finished!'}</button><button class="btn warn" data-act="projDel" data-id="${id}">Delete</button>`:''}</div>
+    <button class="btn ghost block" style="margin-top:8px" data-act="closeSheet">Close</button>`);
+}
+
+function openSettings(){
+  const r = part => S.routine.items.filter(i=>i.part===part).map(i=>`<div class="item"><div class="t">${esc(i.name)}</div><button class="iconbtn" data-act="rDel" data-id="${i.id}">×</button></div>`).join('') || '<div class="empty" style="padding:10px">None</div>';
+  sheet(`<h3>Settings</h3>
+    <label>Your name</label><input id="sName" value="${esc(S.settings.name)}" placeholder="For the greeting">
+    <div class="row"><div class="grow"><label>Money symbol</label><input id="sCur" value="${esc(S.settings.currency)}"></div>
+    <div class="grow"><label>Monthly budget</label><input id="sBudget" type="number" inputmode="decimal" value="${S.settings.budget||''}" placeholder="0 = none"></div></div>
+    <button class="btn block" style="margin-top:12px" data-act="sSave">Save settings</button>
+
+    <h2>Morning routine</h2><div class="list">${r('morning')}</div>
+    <div class="add"><input id="rMorning" placeholder="Add morning step"><button class="btn ghost" data-act="rAdd" data-k="morning">Add</button></div>
+    <h2>Evening routine</h2><div class="list">${r('evening')}</div>
+    <div class="add"><input id="rEvening" placeholder="Add evening step"><button class="btn ghost" data-act="rAdd" data-k="evening">Add</button></div>
+
+    <h2>Backup</h2>
+    <p class="muted small">Everything is saved only on this phone. Make a backup now and then so nothing gets lost.</p>
+    <div class="actions" style="margin-top:0"><button class="btn ghost" data-act="exportData">Save backup</button>
+    <label class="btn ghost" style="margin:0;text-align:center;color:var(--accent);font-size:17px">Restore<input type="file" id="importFile" accept="application/json,.json" style="display:none"></label></div>
+    <button class="btn ghost block" style="margin-top:16px" data-act="closeSheet">Close</button>`);
+  document.getElementById('importFile').onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    f.text().then(txt=>{ try{ const d=JSON.parse(txt); if(!d.tasks) throw 0; S=Object.assign(defaults(),d); save(); closeSheet(); toast('Backup restored'); }catch(_){ toast("That file didn't look like a backup"); } });
+  };
+}
+
+function openMoney(id){
+  const m = S.money.find(x=>x.id===id);
+  sheet(`<h3>${m.type==='in'?'Money in':'Spent'}: ${money(m.amount)}</h3>
+    <p>${esc(m.note||'')} <span class="muted">${esc(m.cat)} · ${niceDate(m.date)}</span></p>
+    <div class="actions"><button class="btn warn" data-act="moneyDel" data-id="${id}">Delete</button><button class="btn ghost" data-act="closeSheet">Keep</button></div>`);
+}
+
+/* ============ Phone reminder via Calendar (.ics) ============ */
+function calendarFile(t){
+  const dt = (t.date+'T'+t.time).replace(/[-:]/g,'')+'00';
+  const end = new Date(parse(t.date)); const [h,mi]=t.time.split(':').map(Number); end.setHours(h,mi+30);
+  const de = ymd(end).replace(/-/g,'')+'T'+String(end.getHours()).padStart(2,'0')+String(end.getMinutes()).padStart(2,'0')+'00';
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Steady//EN','BEGIN:VEVENT','UID:'+t.id+'@steady',
+    'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+dt,'DTEND:'+de,
+    'SUMMARY:'+t.title.replace(/[,;\\]/g,' '),'BEGIN:VALARM','TRIGGER:-PT10M','ACTION:DISPLAY','DESCRIPTION:'+t.title.replace(/[,;\\]/g,' '),'END:VALARM',
+    'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+t.title.replace(/[,;\\]/g,' '),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  download(new Blob([ics],{type:'text/calendar'}), 'reminder.ics');
+}
+function download(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000); }
+
+/* ============ Taps ============ */
+function val(id){ const e=document.getElementById(id); return e?e.value.trim():''; }
+function addLines(text, fn){ text.split('\n').map(s=>s.trim()).filter(Boolean).forEach(fn); }
+const newTask = (title,extra={}) => S.tasks.push(Object.assign({id:uid(),title,date:'',time:'',projectId:'',steps:[],focus:false,done:false,created:Date.now()},extra));
+
+const A = {
+  tab:e=>{tab=e.dataset.k; window.scrollTo(0,0); render();},
+  settings:()=>openSettings(),
+  closeSheet:()=>closeSheet(),
+  closeBg:(e,ev)=>{ if(ev.target===e) closeSheet(); },
+
+  addToday:()=>{ const v=val('quickToday'); if(!v) return; newTask(v,{date:today()}); save(); render(); document.getElementById('quickToday').focus(); },
+  addTodo:()=>{ const v=val('quickTodo'); if(!v) return; newTask(v); save(); render(); document.getElementById('quickTodo').focus(); },
+  toggleTask:e=>{ const t=S.tasks.find(x=>x.id===e.dataset.id); t.done=!t.done; if(t.done){t.focus=false; t.doneAt=Date.now(); toast(['Done! 🎉','Nice one.','One less thing.','You did it.'][Math.floor(Math.random()*4)]);} save(); refresh(); },
+  focusTask:e=>{ const t=S.tasks.find(x=>x.id===e.dataset.id); t.focus=!t.focus; save(); refresh(); },
+  openTask:e=>openTask(e.dataset.id),
+  newTask:e=>openTask(null,{date:e.dataset.date||''}),
+  moveOverdue:()=>{ S.tasks.forEach(t=>{ if(!t.done && t.date && t.date<today()) t.date=today(); }); save(); render(); toast('Moved to today'); },
+  toggleShowDone:()=>{showDone=!showDone; render();},
+  clearDone:()=>{ S.tasks=S.tasks.filter(t=>!t.done); save(); render(); },
+
+  stepToggle:e=>{ readTaskForm(); const s=editing.steps[+e.dataset.i]; s.done=!s.done; drawTaskSheet(); },
+  stepDel:e=>{ readTaskForm(); editing.steps.splice(+e.dataset.i,1); drawTaskSheet(); },
+  stepAdd:()=>{ const v=val('stepNew'); readTaskForm(); if(v) editing.steps.push({t:v,done:false}); drawTaskSheet(); document.getElementById('stepNew').focus(); },
+  stepSuggest:()=>{ readTaskForm(); suggestSteps(editing.title).forEach(t=>editing.steps.push({t,done:false})); drawTaskSheet(); },
+  taskSave:()=>{ const v=val('stepNew'); readTaskForm(); if(v) editing.steps.push({t:v,done:false}); if(!editing.title){ toast('Give it a name first'); return; }
+    if(editing.id){ const i=S.tasks.findIndex(x=>x.id===editing.id); S.tasks[i]=editing; } else { newTask(editing.title, {date:editing.date,time:editing.time,projectId:editing.projectId,steps:editing.steps}); }
+    save(); closeSheet(); },
+  taskDel:()=>{ S.tasks=S.tasks.filter(x=>x.id!==editing.id); save(); closeSheet(); toast('Deleted'); },
+  taskCal:()=>{ readTaskForm(); calendarFile(editing); },
+
+  toggleRoutine:e=>{ const t=today(); const log=S.routine.log[t]=S.routine.log[t]||[]; const i=log.indexOf(e.dataset.id); i<0?log.push(e.dataset.id):log.splice(i,1);
+    // keep only the last 60 days of routine history
+    Object.keys(S.routine.log).forEach(k=>{ if(k<addDays(t,-60)) delete S.routine.log[k]; }); save(); render(); },
+  rDel:e=>{ S.routine.items=S.routine.items.filter(i=>i.id!==e.dataset.id); save(); openSettings(); },
+  rAdd:e=>{ const k=e.dataset.k; const v=val(k==='morning'?'rMorning':'rEvening'); if(!v) return; S.routine.items.push({id:uid(),name:v,part:k}); save(); openSettings(); },
+  sSave:()=>{ S.settings.name=val('sName'); S.settings.currency=val('sCur')||'$'; S.settings.budget=parseFloat(val('sBudget'))||0; save(); closeSheet(); toast('Saved'); },
+  exportData:()=>download(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}), 'steady-backup-'+today()+'.json'),
+
+  planSeg:e=>{ planSeg=e.dataset.k; if(planSeg!=='month') planDate = planSeg==='week'||planSeg==='day' ? planDate : planDate; render(); },
+  dayStep:e=>{ planDate=addDays(planDate,+e.dataset.n); render(); },
+  weekStep:e=>{ planDate=addDays(planDate,+e.dataset.n); render(); },
+  monthStep:e=>{ const d=parse(monthRef); d.setMonth(d.getMonth()+(+e.dataset.n)); monthRef=ymd(d); render(); },
+  pickDay:e=>{ planDate=e.dataset.d; planSeg='day'; render(); },
+  newProject:()=>openProject(null),
+  openProject:e=>openProject(e.dataset.id),
+  projSave:e=>{ const name=val('pName'); if(!name){toast('Give it a name first');return;} const id=e.dataset.id;
+    if(id){ const p=S.projects.find(x=>x.id===id); p.name=name; p.deadline=val('pDate'); p.notes=val('pNotes'); }
+    else S.projects.push({id:uid(),name,deadline:val('pDate'),notes:val('pNotes'),done:false});
+    save(); closeSheet(); },
+  projDone:e=>{ const p=S.projects.find(x=>x.id===e.dataset.id); p.done=!p.done; save(); closeSheet(); if(p.done) toast('Project finished! 🎉'); },
+  projDel:e=>{ const id=e.dataset.id; S.projects=S.projects.filter(x=>x.id!==id); S.tasks.forEach(t=>{if(t.projectId===id) t.projectId='';}); save(); closeSheet(); },
+  projTask:e=>openTask(null,{projectId:e.dataset.id}),
+
+  listSeg:e=>{listSeg=e.dataset.k; render();},
+  addGrocery:()=>{ const v=val('quickGrocery'); if(!v) return; v.split(',').map(s=>s.trim()).filter(Boolean).forEach(n=>S.groceries.push({id:uid(),name:n,done:false})); save(); render(); document.getElementById('quickGrocery').focus(); },
+  toggleGrocery:e=>{ const g=S.groceries.find(x=>x.id===e.dataset.id); g.done=!g.done; save(); render(); },
+  delGrocery:e=>{ S.groceries=S.groceries.filter(x=>x.id!==e.dataset.id); save(); render(); },
+  clearGroceries:()=>{ S.groceries=S.groceries.filter(g=>!g.done); save(); render(); },
+
+  moneyType:e=>{ moneyType=e.dataset.k; render(); },
+  moneyCat:e=>{ moneyCat=e.dataset.k; const a=val('mAmount'), n=val('mNote'); render(); document.getElementById('mAmount').value=a; document.getElementById('mNote').value=n; },
+  addMoney:()=>{ const a=parseFloat(val('mAmount')); if(!(a>0)){ toast('Type an amount'); return; }
+    S.money.push({id:uid(),type:moneyType,amount:a,note:val('mNote'),cat:moneyType==='in'?'Income':moneyCat,date:today(),created:Date.now()}); save(); render(); toast('Saved'); },
+  openMoney:e=>openMoney(e.dataset.id),
+  moneyDel:e=>{ S.money=S.money.filter(x=>x.id!==e.dataset.id); save(); closeSheet(); },
+
+  addDump:()=>{ const v=document.getElementById('dumpText').value; if(!v.trim()) return; addLines(v, line=>S.dump.push({id:uid(),text:line,created:Date.now()})); save(); render(); toast('Out of your head ✓'); },
+  dumpTo:e=>{ const d=S.dump.find(x=>x.id===e.dataset.id); const k=e.dataset.k;
+    S.dump=S.dump.filter(x=>x.id!==d.id);
+    if(k==='today') newTask(d.text,{date:today()});
+    if(k==='todo') newTask(d.text);
+    if(k==='grocery') S.groceries.push({id:uid(),name:d.text,done:false});
+    if(k==='project') { S.projects.push({id:uid(),name:d.text,deadline:'',notes:'',done:false}); }
+    save(); render(); toast({today:'Added to today',todo:'Added to to-do',grocery:'Added to groceries',project:'New project made',delete:'Let go'}[k]); }
+};
+function refresh(){ if(document.querySelector('.sheet')){ const p=document.querySelector('[data-act=projSave]'); if(p && p.dataset.id){ render(); openProject(p.dataset.id); return; } } render(); }
+
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]'); if(!el) return;
+  const f = A[el.dataset.act]; if(f) f(el, ev);
+});
+document.addEventListener('keydown', ev => {
+  if(ev.key!=='Enter' || ev.target.tagName!=='INPUT') return;
+  const map = {quickToday:'addToday',quickTodo:'addTodo',quickGrocery:'addGrocery',stepNew:'stepAdd',mNote:'addMoney',mAmount:'addMoney',rMorning:'rAdd',rEvening:'rAdd'};
+  const act = map[ev.target.id]; if(!act) return; ev.preventDefault();
+  A[act](document.querySelector(`[data-act="${act}"]${act==='rAdd'?`[data-k="${ev.target.id==='rMorning'?'morning':'evening'}"]`:''}`));
+});
+// Refresh the day when the app comes back to the front after midnight.
+let lastDay = today();
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && today()!==lastDay){ lastDay=today(); planDate=today(); render(); } });
+
+if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js');
+render();
+</script>
+</body>
+</html>
