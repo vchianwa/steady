@@ -98,6 +98,19 @@ nav button.on{color:var(--accent);font-weight:600}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-size:15px}
 .iconbtn{font-size:22px;padding:6px;color:var(--soft)}
 .header{display:flex;align-items:flex-start;justify-content:space-between}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.w{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;min-width:0;display:flex;flex-direction:column}
+.w.full{grid-column:1/-1}
+.w.brief{background:linear-gradient(135deg,var(--accent-soft),var(--card))}
+.wh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--soft);margin-bottom:8px;cursor:pointer}
+.wh .grow{flex:1}
+.wbig{font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
+.w .item{padding:8px 0;min-height:40px;border-bottom:1px solid var(--line)}
+.w .item:last-child{border-bottom:0}
+.w .add{margin:8px 0 0}
+.w .add input{padding:9px 10px}
+.w .add .btn{padding:9px 12px}
+.wtrunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini{font-size:13px;padding:6px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:600}
 </style>
 </head>
@@ -146,10 +159,10 @@ function toast(msg){ const el=document.createElement('div'); el.className='toast
 const projName = id => (S.projects.find(p=>p.id===id)||{}).name;
 
 /* ============ Screens ============ */
-let tab = 'brief', moreSub = null, listSeg = 'todo', planSeg = 'week', planDate = today(), monthRef = today().slice(0,8)+'01', showDone=false;
+let tab = 'home', moreSub = null, listSeg = 'todo', planSeg = 'week', planDate = today(), monthRef = today().slice(0,8)+'01', showDone=false;
 
 const TABS = [
-  ['brief','☀︎','Daily Brief'], ['todo','✓','To-do'], ['routine','◷','Routine'], ['week','★','This week'], ['more','☰','More']
+  ['home','⌂','Home'], ['todo','✓','To-do'], ['routine','◷','Routine'], ['week','★','This week'], ['more','☰','More']
 ];
 const MORE = [['plan','▦','Plan','Day, week, month and projects'],['grocery','🛒','Groceries','Your shopping list'],['money','◎','Money','Spending and budget'],['dump','✎','Brain dump','Get thoughts out of your head']];
 function renderNav(){
@@ -159,10 +172,10 @@ function renderNav(){
 function render(){
   renderNav();
   const el = document.getElementById('app');
-  if(tab==='more' && moreSub){
+  if(moreSub){
     if(moreSub==='grocery') listSeg='grocery';
-    el.innerHTML = `<button class="mini" data-act="moreBack" style="margin-bottom:6px">‹ More</button>` + ({plan:Plan, grocery:Lists, money:Money, dump:Dump})[moreSub]();
-  } else el.innerHTML = ({brief:Today, todo:TodoScreen, routine:Routine, week:Week, more:More})[tab]();
+    el.innerHTML = `<button class="mini" data-act="moreBack" style="margin-bottom:6px">‹ ${tab==='more'?'More':'Home'}</button>` + ({today:Today, plan:Plan, grocery:Lists, money:Money, dump:Dump})[moreSub]();
+  } else el.innerHTML = ({home:Home, todo:TodoScreen, routine:Routine, week:Week, more:More})[tab]();
 }
 
 /* ---------- Task row (shared) ---------- */
@@ -240,6 +253,79 @@ function Today(){
 const byTime = (a,b) => (a.done-b.done) || (a.time||'99').localeCompare(b.time||'99');
 
 function weekRange(){ const t=today(); const d=parse(t); const back=(d.getDay()+6)%7; const start=addDays(t,-back); return [start, addDays(start,6)]; }
+
+/* ---------- HOME (widgets) ---------- */
+const WIDGETS = {
+  brief:['Daily brief','full'], today:['Today','full'], week:['Important this week','full'], routine:['Routine','half'],
+  deadline:['Next deadline','half'], grocery:['Groceries','half'], money:['Money','half'], dump:['Brain dump','full']
+};
+const WOPEN = {brief:['sub','today'], today:['sub','today'], week:['tab','week'], routine:['tab','routine'], deadline:['sub','plan'], grocery:['sub','grocery'], money:['sub','money'], dump:['sub','dump']};
+function widgetList(){
+  let w = S.settings.widgets;
+  if(!Array.isArray(w)) w = Object.keys(WIDGETS).map(k=>({k,on:true}));
+  Object.keys(WIDGETS).forEach(k=>{ if(!w.find(x=>x.k===k)) w.push({k,on:true}); });
+  return S.settings.widgets = w.filter(x=>WIDGETS[x.k]);
+}
+function Home(){
+  const t=today(), d=new Date(), hr=d.getHours();
+  const hello = hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+  const body = k => {
+    if(k==='brief'){
+      const open=S.tasks.filter(x=>x.date===t&&!x.done).length, over=S.tasks.filter(x=>!x.done&&x.date&&x.date<t).length;
+      const lines=[open?`<b>${open}</b> thing${open>1?'s':''} planned today`:'Nothing planned yet. Pick one small thing.'];
+      if(over) lines.push(`<b>${over}</b> left over from before`);
+      if(S.dump.length) lines.push(`${S.dump.length} thought${S.dump.length>1?'s':''} to sort`);
+      return `<div style="font-size:22px;font-weight:700">${hello}${S.settings.name?', '+esc(S.settings.name):''}</div><div class="muted">${DOW[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}</div><ul style="margin:8px 0 0;padding-left:20px">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>`;
+    }
+    if(k==='today'){
+      const ts=S.tasks.filter(x=>x.date===t&&!x.done).sort((a,b)=>(b.focus-a.focus)||byTime(a,b));
+      return `${ts.slice(0,5).map(x=>`<div class="item"><button class="check" data-act="toggleTask" data-id="${x.id}"></button><div class="t wtrunc" data-act="openTask" data-id="${x.id}">${x.focus?'<span style="color:var(--warm)">★</span> ':''}${esc(x.title)}${x.time?` <span class="muted small">${niceTime(x.time)}</span>`:''}</div></div>`).join('')||'<div class="muted">All clear for today.</div>'}
+        ${ts.length>5?`<div class="muted small">+${ts.length-5} more</div>`:''}
+        <div class="add"><input id="quickToday" placeholder="Add for today" enterkeyhint="done"><button class="btn" data-act="addToday">+</button></div>`;
+    }
+    if(k==='week'){
+      const [ws,we]=weekRange(); const imp=S.tasks.filter(x=>x.focus&&(!x.date||x.date<=we)&&(!x.done||x.date>=ws));
+      const open=imp.filter(x=>!x.done).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')), dn=imp.length-open.length;
+      return `<div class="row"><span class="grow">${dn} of ${imp.length} done</span></div><div class="bar"><div style="width:${imp.length?dn/imp.length*100:0}%"></div></div>
+        ${open.slice(0,3).map(x=>`<div class="item"><button class="check" data-act="toggleTask" data-id="${x.id}"></button><div class="t wtrunc" data-act="openTask" data-id="${x.id}">${esc(x.title)} <span class="muted small">${x.date?niceDate(x.date):''}</span></div></div>`).join('')||'<div class="muted" style="margin-top:8px">Nothing marked ★ yet.</div>'}`;
+    }
+    if(k==='routine'){
+      const log=S.routine.log[t]||[], all=S.routine.items, dn=all.filter(i=>log.includes(i.id)).length;
+      const part = hr>=15?'evening':'morning';
+      const next = all.filter(i=>!log.includes(i.id)).sort((a,b)=>(a.part!==part)-(b.part!==part))[0];
+      return `<div class="wbig">${dn}/${all.length}</div><div class="bar"><div style="width:${all.length?dn/all.length*100:0}%"></div></div>
+        ${next?`<div class="item" style="border:0;margin-top:4px"><button class="check" data-act="toggleRoutine" data-id="${next.id}"></button><div class="t small">${esc(next.name)}</div></div>`:'<div class="muted small" style="margin-top:8px">All done 🎉</div>'}`;
+    }
+    if(k==='deadline'){
+      const p=S.projects.filter(p=>!p.done&&p.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline))[0];
+      if(!p) return '<div class="muted small">No deadlines. Add a project in Plan.</div>';
+      const n=daysLeft(p.deadline);
+      return `<div class="wbig" style="color:${n<0?'var(--danger)':n<=3?'var(--warm)':'var(--ink)'}">${n<0?-n+'d late':n===0?'Today':n+' day'+(n>1?'s':'')}</div><div class="wtrunc" style="margin-top:4px">${esc(p.name)}</div><div class="muted small">${niceDate(p.deadline)}</div>`;
+    }
+    if(k==='grocery'){
+      const g=S.groceries.filter(x=>!x.done);
+      return `<div class="wbig">${g.length}</div><div class="muted small">to buy</div><div class="small wtrunc" style="margin-top:4px">${g.slice(0,3).map(x=>esc(x.name)).join(', ')}</div>`;
+    }
+    if(k==='money'){
+      const ym=t.slice(0,7), spent=S.money.filter(m=>m.type==='out'&&m.date.slice(0,7)===ym).reduce((a,m)=>a+m.amount,0), b=+S.settings.budget||0;
+      return `<div class="wbig">${money(spent)}</div><div class="muted small">spent this month</div>${b?`<div class="bar ${spent>b?'over':''}"><div style="width:${Math.min(100,spent/b*100)}%"></div></div><div class="muted small">${spent<=b?money(b-spent)+' left':'over budget'}</div>`:''}`;
+    }
+    if(k==='dump'){
+      return `<div class="add"><input id="quickDump" placeholder="What's on your mind?" enterkeyhint="done"><button class="btn" data-act="addDumpQuick">Save</button></div>${S.dump.length?`<div class="muted small" style="margin-top:6px">${S.dump.length} waiting to sort ›</div>`:''}`;
+    }
+  };
+  const ws = widgetList().filter(w=>w.on);
+  return `<div class="header"><h1>Home</h1><button class="iconbtn" data-act="settings" aria-label="Settings">⚙︎</button></div>
+    <div class="grid">${ws.map(({k})=>`<div class="w ${WIDGETS[k][1]} ${k==='brief'?'brief':''}"><div class="wh" data-act="wOpen" data-k="${k}"><span class="grow">${WIDGETS[k][0]}</span>›</div>${body(k)}</div>`).join('')}</div>
+    <button class="btn ghost block" data-act="editWidgets" style="margin-top:14px">Edit widgets</button>`;
+}
+function openWidgetEditor(){
+  const ws=widgetList();
+  sheet(`<h3>Edit widgets</h3><p class="muted small" style="margin-top:-6px">Tick to show. Use the arrows to move.</p>
+    <div class="list">${ws.map((w,i)=>`<div class="item"><button class="check ${w.on?'on':''}" data-act="wToggle" data-i="${i}"></button><div class="t">${WIDGETS[w.k][0]}</div>
+      <button class="iconbtn" data-act="wMove" data-i="${i}" data-n="-1" ${i?'':'style="visibility:hidden"'}>↑</button><button class="iconbtn" data-act="wMove" data-i="${i}" data-n="1" ${i<ws.length-1?'':'style="visibility:hidden"'}>↓</button></div>`).join('')}</div>
+    <button class="btn block" style="margin-top:12px" data-act="closeSheet">Done</button>`);
+}
 
 /* ---------- ROUTINE ---------- */
 function Routine(){
@@ -345,7 +431,7 @@ function Plan(){
 
 /* ---------- LISTS ---------- */
 function Lists(){
-  const seg = tab==='more' ? '' : `<div class="seg"><button class="${listSeg==='todo'?'on':''}" data-act="listSeg" data-k="todo">To-do</button><button class="${listSeg==='grocery'?'on':''}" data-act="listSeg" data-k="grocery">Groceries</button></div>`;
+  const seg = moreSub ? '' : `<div class="seg"><button class="${listSeg==='todo'?'on':''}" data-act="listSeg" data-k="todo">To-do</button><button class="${listSeg==='grocery'?'on':''}" data-act="listSeg" data-k="grocery">Groceries</button></div>`;
   if(listSeg==='grocery'){
     const open = S.groceries.filter(g=>!g.done), got = S.groceries.filter(g=>g.done);
     const row = g => `<div class="item ${g.done?'done':''}"><button class="check ${g.done?'on':''}" data-act="toggleGrocery" data-id="${g.id}"></button><div class="t title">${esc(g.name)}</div><button class="iconbtn" data-act="delGrocery" data-id="${g.id}" aria-label="Remove">×</button></div>`;
@@ -533,6 +619,11 @@ const A = {
   tab:e=>{tab=e.dataset.k; moreSub=null; window.scrollTo(0,0); render();},
   moreOpen:e=>{ moreSub=e.dataset.k; window.scrollTo(0,0); render(); },
   moreBack:()=>{ moreSub=null; render(); },
+  wOpen:e=>{ const [kind,v]=WOPEN[e.dataset.k]; if(kind==='tab'){tab=v;moreSub=null;} else moreSub=v; window.scrollTo(0,0); render(); },
+  editWidgets:()=>openWidgetEditor(),
+  wToggle:e=>{ const w=widgetList()[+e.dataset.i]; w.on=!w.on; save(); openWidgetEditor(); },
+  wMove:e=>{ const ws=widgetList(), i=+e.dataset.i, j=i+(+e.dataset.n); [ws[i],ws[j]]=[ws[j],ws[i]]; save(); openWidgetEditor(); },
+  addDumpQuick:()=>{ const v=val('quickDump'); if(!v) return; S.dump.push({id:uid(),text:v,created:Date.now()}); save(); render(); toast('Out of your head ✓'); },
   weekDay:e=>{ weekPickDay=e.dataset.d; const v=val('quickWeek'); render(); document.getElementById('quickWeek').value=v; },
   addWeek:()=>{ const v=val('quickWeek'); if(!v) return; newTask(v,{date:weekPickDay||'',focus:true}); save(); render(); document.getElementById('quickWeek').focus(); },
   settings:()=>openSettings(),
@@ -612,7 +703,7 @@ document.addEventListener('click', ev => {
 });
 document.addEventListener('keydown', ev => {
   if(ev.key!=='Enter' || ev.target.tagName!=='INPUT') return;
-  const map = {quickToday:'addToday',quickWeek:'addWeek',quickTodo:'addTodo',quickGrocery:'addGrocery',stepNew:'stepAdd',mNote:'addMoney',mAmount:'addMoney',rMorning:'rAdd',rEvening:'rAdd'};
+  const map = {quickToday:'addToday',quickDump:'addDumpQuick',quickWeek:'addWeek',quickTodo:'addTodo',quickGrocery:'addGrocery',stepNew:'stepAdd',mNote:'addMoney',mAmount:'addMoney',rMorning:'rAdd',rEvening:'rAdd'};
   const act = map[ev.target.id]; if(!act) return; ev.preventDefault();
   A[act](document.querySelector(`[data-act="${act}"]${act==='rAdd'?`[data-k="${ev.target.id==='rMorning'?'morning':'evening'}"]`:''}`));
 });

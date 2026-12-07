@@ -1,5 +1,5 @@
 // Keeps the app working without internet.
-const CACHE = 'steady-v2';
+const CACHE = 'steady-v3';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
